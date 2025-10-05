@@ -171,7 +171,7 @@ DJOSER = {
     'USER_ID_FIELD': 'id',
     'LOGIN_FIELD': 'username',
     'PASSWORD_RESET_CONFIRM_URL': 'password/reset/confirm/{uid}/{token}',
-    'ACTIVATION_URL': 'activate/{uid}/{token}',
+    'ACTIVATION_URL': 'users/activation/?uid={uid}&token={token}', 
     'SEND_ACTIVATION_EMAIL': True,
     'DOMAIN': 'https://tuition-verse.vercel.app',
     'SERIALIZERS': {
