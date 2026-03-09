@@ -30,6 +30,16 @@ DEBUG = False
 
 ALLOWED_HOSTS = ['.vercel.app','127.0.0.1']
 
+CORS_ALLOWED_ORIGINS = [
+    "http://127.0.0.1:8000",
+    "http://localhost:5173",
+    'https://tuitionverseclient.vercel.app',
+    "https://example.com",
+    "https://sub.example.com",
+    "http://localhost:8080",
+    "http://127.0.0.1:9000",
+]
+
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_STORAGE= "whitenoise.storage.CompressedStaticFilesStorage"
 # Application definition
@@ -49,13 +59,16 @@ INSTALLED_APPS = [
     'users',
     'tuition_applications',
     'tuition',
+    'payments',
     'django_filters',
+    'corsheaders'
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -167,17 +180,31 @@ SWAGGER_SETTINGS = {
    }
 }
 
-DJOSER = {
-    'USER_ID_FIELD': 'id',
-    'LOGIN_FIELD': 'username',
+# DJOSER = {
+#     'USER_ID_FIELD': 'id',
+#     'LOGIN_FIELD': 'username',
+#     'PASSWORD_RESET_CONFIRM_URL': 'password/reset/confirm/{uid}/{token}',
+#     'ACTIVATION_URL': 'users/activation/?uid={uid}&token={token}', 
+#     'SEND_ACTIVATION_EMAIL': True,
+#     'DOMAIN': 'https://tuition-verse.vercel.app',
+#     'SERIALIZERS': {
+#         'user_create': 'users.serializers.UserCreateSerializer',
+#         'user': 'users.serializers.UserSerializer',
+#         'current_user': 'users.serializers.UserSerializer',
+#     },
+# }
+
+
+DJOSER={
+    'EMAIL_FRONTEND_PROTOCOL' : config('EMAIL_FRONTEND_PROTOCOL'),
+    'EMAIL_FRONTEND_DOMAIN' : config('EMAIL_FRONTEND_DOMAIN'),
+    'EMAIL_FRONTEND_SITE_NAME' : config('EMAIL_FRONTEND_SITE_NAME'),
     'PASSWORD_RESET_CONFIRM_URL': 'password/reset/confirm/{uid}/{token}',
-    'ACTIVATION_URL': 'users/activation/?uid={uid}&token={token}', 
+    'ACTIVATION_URL': 'activate/{uid}/{token}',
     'SEND_ACTIVATION_EMAIL': True,
-    'DOMAIN': 'https://tuition-verse.vercel.app',
-    'SERIALIZERS': {
-        'user_create': 'users.serializers.UserCreateSerializer',
-        'user': 'users.serializers.UserSerializer',
-        'current_user': 'users.serializers.UserSerializer',
+    'SERIALIZERS':{
+        'user_create':'users.serializers.UserCreateSerializer',
+        'current_user':'users.serializers.UserSerializer'
     },
 }
 
@@ -194,3 +221,6 @@ EMAIL_USE_TLS = True
 EMAIL_PORT = config('email_port')
 EMAIL_HOST_USER = config('email_host_user')
 EMAIL_HOST_PASSWORD = config('email_host_password')
+
+FRONTEND_URL=config('FRONTEND_URL')
+BACKEND_URL=config('BACKEND_URL')

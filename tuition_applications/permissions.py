@@ -30,19 +30,26 @@ class IsStudentOrTeacher(permissions.BasePermission):
         return False
     
 class ReviewPermission(permissions.BasePermission):
+
     def has_permission(self, request, view):
         if request.method in permissions.SAFE_METHODS:
             return True
-        return request.user.is_authenticated and hasattr(request.user,'student_info')
+
+        return request.user.is_authenticated and hasattr(request.user, 'student_info')
+
     def has_object_permission(self, request, view, obj):
         if request.method in permissions.SAFE_METHODS:
             return True
-        if request.user.is_staff:
-            return True
-        return hasattr(request.user,'student_info') and obj.tuition.classroom.student==getattr(request.user,'student_info',None)
-    
 
-from rest_framework import permissions
+        student = getattr(request.user, 'student_info', None)
+        classroom = getattr(obj.tuition, 'classroom', None)
+
+        if not classroom:
+            return False
+
+        return student and classroom.student == student   
+
+
 
 class ClassRoomPermission(permissions.BasePermission):
     def has_permission(self, request, view):
@@ -69,14 +76,30 @@ class ClassRoomPermission(permissions.BasePermission):
 
 
 class TaskPermission(permissions.BasePermission):
+
     def has_permission(self, request, view):
-        if request.method in permissions.SAFE_METHODS:
-            return True
         classroom_id = view.kwargs.get('classroom_pk')
         if not classroom_id:
             return False
-        classroom = ClassRoom.objects.filter(id=classroom_id).select_related('tuition__teacher').first()
+
+        classroom = ClassRoom.objects.select_related(
+            'tuition__teacher', 'student'
+        ).filter(id=classroom_id).first()
+
         if not classroom:
             return False
+
         teacher = getattr(request.user, 'teacher_info', None)
-        return teacher and classroom.tuition.teacher == teacher
+        student = getattr(request.user, 'student_info', None)
+
+
+        if request.method in permissions.SAFE_METHODS:
+            return (
+                (teacher and classroom.tuition.teacher == teacher) or
+                (student and classroom.student == student)
+            )
+
+        if teacher and classroom.tuition.teacher == teacher:
+            return True
+
+        return False

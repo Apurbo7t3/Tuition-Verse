@@ -39,6 +39,8 @@ class TaskViewSet(ModelViewSet):
     permission_classes=[TaskPermission]
     serializer_class= TaskSerializer
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Task.objects.none()
         classroom_id = self.kwargs.get('classroom_pk')
         classroom = ClassRoom.objects.filter(id=classroom_id).first()
         if not classroom:

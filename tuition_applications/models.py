@@ -2,6 +2,8 @@ from django.db import models
 from users.models import Teacher,Student
 from multiselectfield import MultiSelectField
 from django.core.validators import MinValueValidator,MaxValueValidator
+from cloudinary.models import CloudinaryField
+
 
 
 class Tuition(models.Model):
@@ -40,6 +42,7 @@ class Tuition(models.Model):
     available=models.BooleanField(default=True)
     duration=models.CharField(max_length=100)
     price=models.PositiveIntegerField()
+    image = CloudinaryField('tuition_images', blank=True, null=True)
 
     def __str__(self):
         return f'{self.teacher} Tuition class'
